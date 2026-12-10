@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+root=$(git rev-parse --show-toplevel) || exit 0
+cd "$root" || exit 0
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '\.(ts|tsx|js|jsx|mjs|cjs)$' || true)
+[ -z "$staged" ] && exit 0
+
+if [ ! -x node_modules/.bin/eslint ] || [ ! -x node_modules/.bin/tsc ]; then
+  echo "pre-commit: dependencies missing, skipping lint and type check (run: npm install)"
+  exit 0
+fi
+
+fail=0
+
+echo "pre-commit: npm run lint"
+npm run lint --silent || { echo "pre-commit: lint failed"; fail=1; }
+
+echo "pre-commit: tsc --noEmit"
+node_modules/.bin/tsc --noEmit || { echo "pre-commit: type check failed"; fail=1; }
+
+exit $fail
