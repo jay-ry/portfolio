@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Orbitron, Rajdhani, Share_Tech_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import Providers from "./providers";
 import Cursor from "@/components/Cursor";
@@ -9,9 +9,18 @@ import ConsentBanner from "@/components/consent/ConsentBanner";
 import AdSenseScript from "@/components/consent/AdSenseScript";
 import { consentRegion } from "@/lib/consentRegion";
 
-const shareTechMono = Share_Tech_Mono({ weight: "400", subsets: ["latin"], display: "swap", variable: "--font-share-tech-mono" });
-const orbitron = Orbitron({ weight: ["400", "700", "900"], subsets: ["latin"], display: "swap", variable: "--font-orbitron" });
-const rajdhani = Rajdhani({ weight: ["300", "400", "600", "700"], subsets: ["latin"], display: "swap", variable: "--font-rajdhani" });
+const shareTechMono = localFont({ src: "./fonts/share-tech-mono-400.woff2", weight: "400", display: "swap", variable: "--font-share-tech-mono" });
+const orbitron = localFont({ src: "./fonts/orbitron-variable.woff2", weight: "400 900", display: "swap", variable: "--font-orbitron" });
+const rajdhani = localFont({
+  src: [
+    { path: "./fonts/rajdhani-300.woff2", weight: "300" },
+    { path: "./fonts/rajdhani-400.woff2", weight: "400" },
+    { path: "./fonts/rajdhani-600.woff2", weight: "600" },
+    { path: "./fonts/rajdhani-700.woff2", weight: "700" },
+  ],
+  display: "swap",
+  variable: "--font-rajdhani",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://jayandrade.com"),
