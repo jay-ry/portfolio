@@ -9,11 +9,12 @@ const googleAds = [
   "https://*.adtrafficquality.google",
 ].join(" ");
 
-// Next.js App Router and AdSense both inject inline scripts, so script-src needs 'unsafe-inline' without a nonce setup.
+// Google supports only nonce-based policies for AdSense and its consent message, so rules that can affect them only report.
+// Next.js App Router injects inline scripts, so script-src needs 'unsafe-inline' without a nonce setup.
 // `next dev` needs eval for React debugging, and https upgrades break testing over a LAN address.
 const isDev = process.env.NODE_ENV === "development";
 
-const contentSecurityPolicy = [
+const reportOnlyPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${googleAds}`,
   "style-src 'self' 'unsafe-inline'",
@@ -23,6 +24,9 @@ const contentSecurityPolicy = [
   `frame-src ${googleAds}`,
   "worker-src 'self' blob:",
   "media-src 'self'",
+].join("; ");
+
+const enforcedPolicy = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -31,7 +35,8 @@ const contentSecurityPolicy = [
 ].join("; ");
 
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: contentSecurityPolicy },
+  { key: "Content-Security-Policy", value: enforcedPolicy },
+  { key: "Content-Security-Policy-Report-Only", value: reportOnlyPolicy },
   { key: "Strict-Transport-Security", value: "max-age=31536000" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
