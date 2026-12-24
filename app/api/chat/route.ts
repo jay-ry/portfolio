@@ -13,6 +13,7 @@
 import { deriveActions } from "@/lib/chat/actions";
 import { appendTurn, getHistory } from "@/lib/chat/conversations";
 import { getChatEnv, isChatConfigured, type ChatEnv } from "@/lib/chat/env";
+import { refusalFor } from "@/lib/chat/guard";
 import { buildSystemPrompt } from "@/lib/chat/prompt";
 import { checkRateLimit } from "@/lib/chat/ratelimit";
 import {
@@ -431,6 +432,15 @@ async function connectToProvider(
 // ---------------------------------------------------------------------------
 
 export async function POST(req: Request): Promise<Response> {
+  // Ahead of the limiter so another site can't use up a visitor's (or the global) quota.
+  const refusal = refusalFor(req.headers);
+  if (refusal === "cross-origin") {
+    return errorResponse("invalid_request", "This request is not allowed.", 403);
+  }
+  if (refusal === "content-type") {
+    return errorResponse("invalid_request", "Request body must be sent as application/json.", 415);
+  }
+
   // 1. Rate limit FIRST, before reading a byte. It is the cheapest check we
   //    have, and doing it after the parse would let an already-limited client
   //    make us buffer and parse a body on every request anyway.
