@@ -103,19 +103,16 @@ const Skills = forwardRef<SkillsHandle>((_, ref) => {
   const [openCols, setOpenCols] = useState<Set<string>>(new Set());
 
   useEffect(() => {
-    if (window.innerWidth > MOBILE_BP) {
-      setOpenCols(new Set(domains.map(d => d.id)));
-    }
+    const desktop = window.matchMedia(`(min-width: ${MOBILE_BP + 1}px)`);
+    const sync = () => setOpenCols(new Set(desktop.matches ? domains.map(d => d.id) : []));
 
-    const onResize = () => {
-      if (window.innerWidth > MOBILE_BP) {
-        setOpenCols(new Set(domains.map(d => d.id)));
-      } else {
-        setOpenCols(new Set());
-      }
+    const frame = requestAnimationFrame(sync);
+    // Not `resize`: mobile browsers fire it when the URL bar hides, which closed the open column mid-scroll.
+    desktop.addEventListener("change", sync);
+    return () => {
+      cancelAnimationFrame(frame);
+      desktop.removeEventListener("change", sync);
     };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
   }, []);
 
   const toggle = (id: string) => {
