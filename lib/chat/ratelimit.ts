@@ -18,6 +18,7 @@
  * is hard-capped at MAX_TRACKED_KEYS with oldest-first eviction.
  */
 
+import { isIPv6 } from "node:net";
 import { getChatEnv } from "./env";
 
 interface Window {
@@ -60,6 +61,20 @@ function prune(now: number): void {
   }
 }
 
+// One subscriber usually holds a whole IPv6 /64, so keying on the full address lets them rotate past the limit.
+function bucketFor(key: string): string {
+  const address = key.split("%")[0];
+  if (!isIPv6(address)) return key;
+
+  const [head, tail] = new URL(`http://[${address}]`).hostname.slice(1, -1).split("::");
+  const left = head ? head.split(":") : [];
+  const right = tail ? tail.split(":") : [];
+  const groups = tail === undefined ? left : [...left, ...Array(8 - left.length - right.length).fill("0"), ...right];
+  // IPv4-mapped addresses all share one /64, so they stay whole.
+  if (groups.slice(0, 6).join(":") === "0:0:0:0:0:ffff") return groups.join(":");
+  return `${groups.slice(0, 4).join(":")}::/64`;
+}
+
 /**
  * Consume one unit of quota for `key` (normally a client IP).
  *
@@ -70,15 +85,21 @@ export function checkRateLimit(key: string): {
   ok: boolean;
   retryAfterMs: number;
 } {
-  const { rateLimitWindowMs, rateLimitMax, globalRateLimitMax } = getChatEnv();
+  const { rateLimitWindowMs, rateLimitMax } = getChatEnv();
   const now = Date.now();
 
   prune(now);
 
-  const perClient = consume(windows.get(key), rateLimitMax, rateLimitWindowMs, now);
-  windows.set(key, perClient.window);
-  if (!perClient.result.ok) return perClient.result;
+  const bucket = bucketFor(key);
+  const perClient = consume(windows.get(bucket), rateLimitMax, rateLimitWindowMs, now);
+  windows.set(bucket, perClient.window);
+  return perClient.result;
+}
 
+/** The quota shared by all clients; consume it only for a request about to reach the provider. */
+export function checkGlobalRateLimit(): { ok: boolean; retryAfterMs: number } {
+  const { rateLimitWindowMs, globalRateLimitMax } = getChatEnv();
+  const now = Date.now();
   const global = consume(globalWindow, globalRateLimitMax, rateLimitWindowMs, now);
   globalWindow = global.window;
   return global.result;

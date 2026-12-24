@@ -15,7 +15,7 @@ import { appendTurn, getHistory } from "@/lib/chat/conversations";
 import { getChatEnv, isChatConfigured, type ChatEnv } from "@/lib/chat/env";
 import { refusalFor } from "@/lib/chat/guard";
 import { buildSystemPrompt } from "@/lib/chat/prompt";
-import { checkRateLimit } from "@/lib/chat/ratelimit";
+import { checkGlobalRateLimit, checkRateLimit } from "@/lib/chat/ratelimit";
 import {
   CHAT_LIMITS,
   isValidAnchor,
@@ -70,6 +70,12 @@ function errorResponse(
   return new Response(frame({ type: "error", code, message }), {
     status,
     headers: { ...SSE_HEADERS, ...extraHeaders },
+  });
+}
+
+function rateLimitedResponse(retryAfterMs: number): Response {
+  return errorResponse("rate_limited", MESSAGE_RATE_LIMITED, 429, {
+    "Retry-After": String(Math.ceil(retryAfterMs / 1000)),
   });
 }
 
@@ -445,11 +451,7 @@ export async function POST(req: Request): Promise<Response> {
   //    have, and doing it after the parse would let an already-limited client
   //    make us buffer and parse a body on every request anyway.
   const limit = checkRateLimit(getClientKey(req));
-  if (!limit.ok) {
-    return errorResponse("rate_limited", MESSAGE_RATE_LIMITED, 429, {
-      "Retry-After": String(Math.ceil(limit.retryAfterMs / 1000)),
-    });
-  }
+  if (!limit.ok) return rateLimitedResponse(limit.retryAfterMs);
 
   // 2. Read under a hard byte ceiling, then parse and validate.
   const body = await readBoundedBody(req);
@@ -478,6 +480,10 @@ export async function POST(req: Request): Promise<Response> {
   if (!isChatConfigured()) {
     return errorResponse("provider_error", MESSAGE_UNAVAILABLE, 503);
   }
+
+  // Counted only here, so invalid posts can't use up everyone's quota.
+  const globalLimit = checkGlobalRateLimit();
+  if (!globalLimit.ok) return rateLimitedResponse(globalLimit.retryAfterMs);
 
   const env = getChatEnv();
 

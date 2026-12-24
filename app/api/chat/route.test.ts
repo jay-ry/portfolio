@@ -64,3 +64,36 @@ test("refused requests do not use up the visitor's rate limit", async () => {
   assert.equal(await post(visitor), ACCEPTED);
   assert.equal(await post(visitor), 429);
 });
+
+test("only requests that reach the provider use the global quota", async () => {
+  process.env.CHAT_RATE_LIMIT_MAX = "2";
+  process.env.CHAT_GLOBAL_RATE_LIMIT_MAX = "1";
+  process.env.TRUSTED_PROXY_HOPS = "1";
+  let providerCalls = 0;
+  globalThis.fetch = async () => {
+    providerCalls += 1;
+    return new Response("stub", { status: 400 });
+  };
+  const from = (ip: string, body: string) =>
+    POST(
+      new Request("http://0.0.0.0:3000/api/chat", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-forwarded-for": ip },
+        body,
+      }),
+    ).then((res) => res.status);
+  const valid = JSON.stringify({ message: "hello" });
+
+  assert.equal(await from("198.51.100.1", "not json"), 400);
+  assert.equal(await from("198.51.100.1", "{}"), 400);
+  assert.equal(await from("198.51.100.1", valid), 429);
+  assert.equal(providerCalls, 0);
+
+  process.env.GROQ_API_KEY = "test-key";
+  process.env.CHAT_MODEL_FALLBACK = process.env.CHAT_MODEL = "stub-model";
+  assert.equal(await from("198.51.100.2", "{}"), 400);
+  assert.equal(await from("198.51.100.3", valid), 502);
+  assert.equal(await from("198.51.100.4", valid), 429);
+  assert.equal(providerCalls, 1);
+  delete process.env.GROQ_API_KEY;
+});
