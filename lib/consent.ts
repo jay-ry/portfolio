@@ -12,6 +12,7 @@ export function adsAllowed(choice: ConsentChoice | null, region: ConsentRegion):
 }
 
 const STORAGE_KEY = "cookie-consent";
+export const ADSENSE_SCRIPT_ID = "google-adsense";
 
 type Listener = () => void;
 
@@ -78,11 +79,14 @@ export function acceptConsent(): void {
 }
 
 export function rejectConsent(): void {
+  const adsLoaded = document.getElementById(ADSENSE_SCRIPT_ID) !== null;
   choice = "rejected";
   hydrated = true;
   persist("rejected");
   panelOpen = false;
   emit();
+  // A loaded AdSense script can't be unloaded, so only a fresh page stops it.
+  if (adsLoaded) window.location.reload();
 }
 
 export function openConsentPanel(trigger?: HTMLElement | null): void {

@@ -1,7 +1,7 @@
 "use client";
 
 import Script from "next/script";
-import { adsAllowed, type ConsentRegion } from "@/lib/consent";
+import { ADSENSE_SCRIPT_ID, adsAllowed, type ConsentRegion } from "@/lib/consent";
 import { useConsent } from "./useConsent";
 
 export default function AdSenseScript({ region }: { region: ConsentRegion }) {
@@ -11,7 +11,7 @@ export default function AdSenseScript({ region }: { region: ConsentRegion }) {
 
   return (
     <Script
-      id="google-adsense"
+      id={ADSENSE_SCRIPT_ID}
       async
       strategy="afterInteractive"
       crossOrigin="anonymous"
