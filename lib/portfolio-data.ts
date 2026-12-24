@@ -104,7 +104,6 @@ export const profile: Profile = {
 // Projects — components/Projects.tsx
 // ---------------------------------------------------------------------------
 
-// TODO: populate liveUrl/repoUrl — chat link actions render only when present.
 export const projects: Project[] = [
   {
     id: "001",
@@ -140,6 +139,7 @@ export const projects: Project[] = [
     stack: ["React", "Socket.io", "Express", "PostgreSQL", "Prisma"],
     status: "BUILT",
     color: "var(--accent2)",
+    liveUrl: "https://jeopardy.jayandrade.com",
     sectionAnchor: "projects",
   },
   {

@@ -55,8 +55,7 @@ function composeKnowledgeBlock(): string {
     lines.push(`status: ${project.status}`);
     lines.push(`stack: ${project.stack.join(", ")}`);
     lines.push(`about: ${project.desc}`);
-    // liveUrl/repoUrl are optional and currently absent for every project.
-    // Omit the line entirely rather than emitting an empty or "undefined" value.
+    // liveUrl/repoUrl are optional. Omit the line entirely rather than emitting an empty or "undefined" value.
     if (project.liveUrl) lines.push(`live: ${project.liveUrl}`);
     if (project.repoUrl) lines.push(`repo: ${project.repoUrl}`);
     if (project.caseStudy) {

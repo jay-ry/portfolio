@@ -125,9 +125,7 @@ export function deriveActions(answerText: string): ChatAction[] {
       ...(named.length === 1 ? { projectId: named[0].id } : {}),
     });
 
-    // External links stay per-project (deduped by URL). Both fields are
-    // optional and absent for every project today, so these simply don't
-    // render until the data is filled in.
+    // External links stay per-project (deduped by URL); both fields are optional.
     for (const project of named) {
       if (project.liveUrl) {
         push({ kind: "external", url: project.liveUrl, label: "OPEN LIVE" });
