@@ -7,7 +7,7 @@ services:
       dockerfile: Dockerfile
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/chat/status"]
-      interval: 10s
+      interval: 5s
       timeout: 5s
       retries: 3
       start_period: 30s
