@@ -1,13 +1,14 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
+
+const subscribeNothing = () => () => {};
 
 export default function ThemeToggle() {
   const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
 
   // Avoid hydration mismatch — theme is only known on the client.
-  useEffect(() => setMounted(true), []);
+  const mounted = useSyncExternalStore(subscribeNothing, () => true, () => false);
 
   return (
     <span style={{ position: "relative", display: "inline-flex", alignItems: "center" }}>

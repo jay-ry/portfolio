@@ -49,7 +49,7 @@ const About = forwardRef<AboutHandle>((_, ref) => {
 
       <div ref={bioRef} style={{ maxWidth: "600px", marginBottom: "2.5rem" }}>
         <p style={{ fontFamily: "var(--font-body)", fontSize: "16px", color: "var(--text-muted)", lineHeight: 1.9, letterSpacing: "0.03em", marginBottom: "1.25rem" }}>
-          I'm Jay — a Full-Stack Developer who ships end-to-end, from MERN-stack apps and hardware
+          I&apos;m Jay — a Full-Stack Developer who ships end-to-end, from MERN-stack apps and hardware
           prototypes to AI chatbots and real-time platforms. Currently building at Potential in Dubai.
         </p>
         <Link

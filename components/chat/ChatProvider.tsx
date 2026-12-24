@@ -171,8 +171,10 @@ export function ChatProvider({ children }: ChatProviderProps) {
       const parsed = JSON.parse(raw) as { messages?: ChatMessage[]; conversationId?: string };
       // A reload mid-stream leaves `pending: true` in storage; restoring it
       // verbatim resurrects a permanently-streaming message.
-      if (Array.isArray(parsed.messages)) setMessages(clearPending(parsed.messages));
-      if (typeof parsed.conversationId === "string") setConversationId(parsed.conversationId);
+      queueMicrotask(() => {
+        if (Array.isArray(parsed.messages)) setMessages(clearPending(parsed.messages));
+        if (typeof parsed.conversationId === "string") setConversationId(parsed.conversationId);
+      });
     } catch {
       // Corrupt or inaccessible sessionStorage — start fresh.
     }
