@@ -21,6 +21,8 @@ export interface ChatEnv {
   requestTimeoutMs: number;
   rateLimitWindowMs: number;
   rateLimitMax: number;
+  /** Requests per window across all clients, so many IPs can't drain the provider key. */
+  globalRateLimitMax: number;
   /**
    * How many reverse proxies sit between the public internet and this process.
    *
@@ -45,6 +47,7 @@ const DEFAULT_RATE_LIMIT_WINDOW_MS = 60_000;
  * on real questions. Raise it if you upgrade the Groq tier.
  */
 const DEFAULT_RATE_LIMIT_MAX = 6;
+const DEFAULT_GLOBAL_RATE_LIMIT_MAX = 20;
 /** Fail closed: assume no trusted proxy until an operator says otherwise. */
 const DEFAULT_TRUSTED_PROXY_HOPS = 0;
 
@@ -109,6 +112,12 @@ export function getChatEnv(): ChatEnv {
       DEFAULT_RATE_LIMIT_MAX,
       1,
       1_000,
+    ),
+    globalRateLimitMax: readInt(
+      "CHAT_GLOBAL_RATE_LIMIT_MAX",
+      DEFAULT_GLOBAL_RATE_LIMIT_MAX,
+      1,
+      100_000,
     ),
     // 0..8. Nobody legitimately chains more proxies than that in front of a
     // personal site, and every extra hop hands one more list entry back to the

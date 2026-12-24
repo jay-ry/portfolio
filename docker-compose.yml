@@ -23,6 +23,7 @@ services:
       # 6/min tracks Groq's free-tier budget (8000 tokens/min per model, ~2200
       # per grounded request). Raise it if you upgrade your Groq tier.
       - CHAT_RATE_LIMIT_MAX=${CHAT_RATE_LIMIT_MAX:-6}
+      - CHAT_GLOBAL_RATE_LIMIT_MAX=${CHAT_GLOBAL_RATE_LIMIT_MAX:-20}
 
       # Number of reverse proxies between the public internet and this
       # container. Used to find the real client IP for rate limiting.

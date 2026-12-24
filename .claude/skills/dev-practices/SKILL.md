@@ -12,7 +12,7 @@ description: Use when committing, fixing a bug, changing the database, or adding
 
 ## Bug fixes
 - Every fix should come with a test that fails before the fix and passes after.
-- This repo has no test runner or test files yet. If you add one, install it only with Jay's OK; put tests beside the module as `Name.test.ts(x)` (for example `lib/chat/ratelimit.test.ts`) and add a `test` script.
+- `npm test` runs the Node test runner (no extra dependency). Put tests beside the module as `Name.test.ts` (for example `lib/chat/ratelimit.test.ts`).
 
 ## Pre-commit hook
 - `.githooks/pre-commit` runs, when TS/JS files are staged: `npm run lint` and `node_modules/.bin/tsc --noEmit` (no typecheck script exists).

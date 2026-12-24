@@ -8,7 +8,7 @@ description: Use before any push Jay asks for in portfolio. Runs the repo checks
 Run the steps one at a time and report one line per step.
 
 1. What would be pushed: `git log @{u}..` (or `git log origin/main..`) and `git diff --stat` for that range.
-2. Tests: not available (no test script).
+2. Tests: `npm test`.
 3. Typecheck: `node_modules/.bin/tsc --noEmit` (no script; `npx tsc` also works since typescript is a dependency).
 4. Lint: `npm run lint`.
 5. Build: `npm run build`.

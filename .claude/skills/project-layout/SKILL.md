@@ -33,7 +33,7 @@ Single Next.js app (App Router, TypeScript, Tailwind 4, npm). No `src/` dir; `@/
 - Route files follow Next conventions (`page.tsx`, `route.ts`).
 
 ## Tests
-- No test setup exists. If one is added, put tests beside the module as `Name.test.ts(x)`.
+- `npm test` (Node test runner). Tests sit beside the module as `Name.test.ts`; `test/alias.mjs` resolves `@/` imports.
 
 ## Rules
 - New env var: read it in `lib/chat/env.ts` (or the consuming lib file) and add it to `.env.example`.

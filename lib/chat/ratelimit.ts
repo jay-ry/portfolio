@@ -34,6 +34,7 @@ const PRUNE_SCAN_LIMIT = 200;
 
 // Map iteration order is insertion order, which makes oldest-first eviction free.
 const windows = new Map<string, Window>();
+let globalWindow: Window | null = null;
 
 /**
  * Drop expired entries, then enforce the size cap.
@@ -69,23 +70,35 @@ export function checkRateLimit(key: string): {
   ok: boolean;
   retryAfterMs: number;
 } {
-  const { rateLimitWindowMs, rateLimitMax } = getChatEnv();
+  const { rateLimitWindowMs, rateLimitMax, globalRateLimitMax } = getChatEnv();
   const now = Date.now();
 
   prune(now);
 
-  const existing = windows.get(key);
+  const perClient = consume(windows.get(key), rateLimitMax, rateLimitWindowMs, now);
+  windows.set(key, perClient.window);
+  if (!perClient.result.ok) return perClient.result;
 
+  const global = consume(globalWindow, globalRateLimitMax, rateLimitWindowMs, now);
+  globalWindow = global.window;
+  return global.result;
+}
+
+function consume(
+  existing: Window | null | undefined,
+  max: number,
+  windowMs: number,
+  now: number,
+): { window: Window; result: { ok: boolean; retryAfterMs: number } } {
   // No window, or the previous one lapsed: start a fresh one.
   if (!existing || existing.resetAt <= now) {
-    windows.set(key, { count: 1, resetAt: now + rateLimitWindowMs });
-    return { ok: true, retryAfterMs: 0 };
+    return { window: { count: 1, resetAt: now + windowMs }, result: { ok: true, retryAfterMs: 0 } };
   }
 
-  if (existing.count >= rateLimitMax) {
-    return { ok: false, retryAfterMs: Math.max(0, existing.resetAt - now) };
+  if (existing.count >= max) {
+    return { window: existing, result: { ok: false, retryAfterMs: Math.max(0, existing.resetAt - now) } };
   }
 
   existing.count += 1;
-  return { ok: true, retryAfterMs: 0 };
+  return { window: existing, result: { ok: true, retryAfterMs: 0 } };
 }
